@@ -180,3 +180,69 @@ fun MiniTurntableBarPreview() {
         }
     }
 }
+
+@Preview(name = "Turntable Deck · Ash Mono", widthDp = 412, heightDp = 915, showBackground = true)
+@Composable
+fun TurntableDeckAshMonoPreview() {
+    val base = DemoCrateData.initialPlaybackState()
+    val album = DemoCrateData.albums[4]
+    val track = album.tracks.first()
+    val playback = base.copy(
+        currentTrack = track,
+        queue = album.tracks,
+        currentIndex = 0,
+        isPlaying = true,
+        positionMs = 88_000L,
+        durationMs = track.durationMs,
+        rpmSpeed = RpmSpeed.RPM_33,
+        repeatMode = RepeatMode.ALL,
+        lyrics = DemoCrateData.lyricsForTrack(track.id),
+        activeArtworkSeedColorArgb = album.vibrantColorArgb
+    )
+    val settings = TurntableSettings(
+        themeSource = ThemeSource.ASH_MONO,
+        vinylMaterial = VinylMaterial.CLASSIC_BLACK,
+        plinthStyle = PlinthStyle.BRUSHED_GRAPHITE,
+        pixelStyle = PixelStyle.HI_BIT_64,
+        showStrobeDots = true,
+        showAudioBadges = true
+    )
+    PlatterTheme(settings = settings, artworkSeedColorArgb = playback.activeArtworkSeedColorArgb) {
+        TurntableDeckScreen(
+            playbackState = playback,
+            settings = settings,
+            onCollapse = {},
+            onOpenQueue = {},
+            actions = PlatterActions()
+        )
+    }
+}
+
+@Preview(name = "Turntable Deck · Coffee Paper", widthDp = 412, heightDp = 915, showBackground = true)
+@Composable
+fun TurntableDeckCoffeePaperPreview() {
+    val base = DemoCrateData.initialPlaybackState()
+    val playback = base.copy(
+        isPlaying = true,
+        positionMs = 76_000L,
+        rpmSpeed = RpmSpeed.RPM_33,
+        shuffleEnabled = true
+    )
+    val settings = TurntableSettings(
+        themeSource = ThemeSource.COFFEE_PAPER,
+        vinylMaterial = VinylMaterial.CREAM_MARBLE,
+        plinthStyle = PlinthStyle.WARM_WALNUT,
+        pixelStyle = PixelStyle.HI_BIT_64,
+        showStrobeDots = true,
+        showAudioBadges = true
+    )
+    PlatterTheme(settings = settings, artworkSeedColorArgb = playback.activeArtworkSeedColorArgb) {
+        TurntableDeckScreen(
+            playbackState = playback,
+            settings = settings,
+            onCollapse = {},
+            onOpenQueue = {},
+            actions = PlatterActions()
+        )
+    }
+}

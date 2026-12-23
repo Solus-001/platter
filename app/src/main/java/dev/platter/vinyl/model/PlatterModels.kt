@@ -207,6 +207,8 @@ enum class ThemeSource(
     NORD("Nord", "Arctic frost & slate", true),
     EVERFOREST("Everforest", "Warm woodland moss", true),
     DRACULA("Dracula", "Classic vampire neon", true),
+    ASH_MONO("Ash Mono", "Grayish-ash monochrome dark", true),
+    COFFEE_PAPER("Coffee Paper", "Aged coffee-stained parchment", false),
     ALBUM_ART_ADAPTIVE("Album Art Adaptive", "Samples spinning cover", null),
     WALLPAPER_DYNAMIC("System Dynamic", "Android 12+ wallpaper", null)
 }

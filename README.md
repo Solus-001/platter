@@ -3,10 +3,10 @@
 # PLATTER
 
 ### Drop the Needle. Own Your Music.
-**A 32-Bit HD Pixel Vinyl Player for Android — Powered by 13 Iconic Ghostty Terminal Themes.**
+**A 32-Bit HD Pixel Vinyl Player for Android — Powered by 15 Handcrafted Ghostty & Signature Themes.**
 
 [![Android 11–16](https://img.shields.io/badge/Android-11--16%20(API%2030--36)-3DDC84?style=for-the-badge&logo=android&logoColor=white)](https://github.com/Solus-001/platter/releases/latest)
-[![13 Ghostty Themes](https://img.shields.io/badge/Themes-13%20Ghostty%20Palettes-CBA6F7?style=for-the-badge&logo=windowsterminal&logoColor=1E1E2E)](#13-iconic-ghostty-terminal-themes)
+[![15 Handcrafted Themes](https://img.shields.io/badge/Themes-15%20Handcrafted%20Palettes-CBA6F7?style=for-the-badge&logo=windowsterminal&logoColor=1E1E2E)](#15-handcrafted-ghostty--signature-themes)
 [![Hi-Bit Pixel UI](https://img.shields.io/badge/UI-32--Bit%20HD%20Pixel%20Art-FAB387?style=for-the-badge)](#tactile-high-bit-pixel-turntable)
 [![100% Local Audio](https://img.shields.io/badge/Playback-100%25%20Local%20Only-A6E3A1?style=for-the-badge)](#privacy-first--local-audio-only)
 [![Kotlin + Compose](https://img.shields.io/badge/Kotlin-Jetpack%20Compose%20%2B%20Media3-7F52FF?style=for-the-badge&logo=kotlin&logoColor=white)](#tech-stack)
@@ -55,22 +55,35 @@ Most local music players look like cluttered spreadsheets. Most pretty players a
 - **4 Machined Plinth Finishes**: *Dynamic Surface*, *Brushed Graphite*, *Warm Walnut*, and *Silver Aluminum* with laser-engraved `PLTR-01` chassis detail.
 - **Effortless Deck Gestures**:
   - **Swipe Down** → Collapse the turntable back to your crates
-  - **Swipe Up** → Flip the jacket to synced lyrics & Hi-Res signal telemetry
+  - **Swipe Up** → Flip the jacket to clean, full-sleeve synced lyrics
   - **Swipe Up (bottom-right corner)** → Open *Up Next on the Platter* queue from either view
 - **Crisp Fine-Grained Pixel Engine**: Every icon (46 custom 16×16 pixel icons), stepped `2dp` bevel border, switch, slider, waveform scrubber, cover label, and typeface (**Pixelify Sans** + **Silkscreen**) is rendered sharp with `FilterQuality.None` and a 24 MB thread-safe LRU cache. Switch between **Hi-Bit 64**, **Crisp 48**, **Ultra 96**, or **Smooth** anytime.
 
 ---
 
-### 13 Iconic Ghostty Terminal Themes
-Forget bland defaults. Pick from a collector's shelf of **13 authentic Ghostty terminal palettes** — plus **Album Art Adaptive** and **System Dynamic** — and watch every vinyl bevel, chart, lyric highlight, and button transform instantly:
+### 15 Handcrafted Ghostty & Signature Themes
+Forget bland defaults. Pick from a collector's shelf of **13 authentic Ghostty terminal palettes + 2 bespoke signature pressings (`Ash Mono` & `Coffee Paper`)** — plus **Album Art Adaptive** and **System Dynamic** — and watch every vinyl bevel, chart, lyric highlight, and button transform instantly:
 
 | Dark Pressings | | Light Pressings | Adaptive |
 | :--- | :--- | :--- | :--- |
-| **Catppuccin Mocha** *(default)* | **Tokyo Night Storm** | **Catppuccin Latte** | **Album Art Adaptive** |
-| **Catppuccin Macchiato** | **Rosé Pine** | **Gruvbox Light** | **System Dynamic** *(Android 12+)* |
-| **Catppuccin Frappé** | **Kanagawa** | | |
-| **Gruvbox Dark** | **Nord** | | |
-| **Tokyo Night** | **Everforest** · **Dracula** | | |
+| **Catppuccin Mocha** *(default)* | **Tokyo Night Storm** | **Coffee Paper** *(aged parchment)* | **Album Art Adaptive** |
+| **Catppuccin Macchiato** | **Rosé Pine** | **Catppuccin Latte** | **System Dynamic** *(Android 12+)* |
+| **Catppuccin Frappé** | **Kanagawa** | **Gruvbox Light** | |
+| **Gruvbox Dark** | **Nord** · **Everforest** | | |
+| **Tokyo Night** | **Dracula** · **Ash Mono** | | |
+
+<table>
+  <tr>
+    <td width="50%" align="center">
+      <img src="docs/screenshots/turntable-ash-mono.png" alt="Platter Turntable Deck in Ash Mono" width="66%" /><br/>
+      <sub><b>Ash Mono</b> · Grayish-Ash Monochrome Dark</sub>
+    </td>
+    <td width="50%" align="center">
+      <img src="docs/screenshots/turntable-coffee-paper.png" alt="Platter Turntable Deck in Coffee Paper" width="66%" /><br/>
+      <sub><b>Coffee Paper</b> · Aged Coffee-Stained Parchment</sub>
+    </td>
+  </tr>
+</table>
 
 ---
 
@@ -79,6 +92,7 @@ Forget bland defaults. Pick from a collector's shelf of **13 authentic Ghostty t
   1. Locally saved downloaded lyrics (`filesDir/lyrics_cache/`)
   2. Sibling `.lrc` / `.txt` files next to your audio (`song.lrc`, `Lyrics/`, `/storage/emulated/0/Lyrics/`)
   3. **Embedded tags** read safely under Scoped Storage (FLAC Vorbis `LYRICS`/`SYNCEDLYRICS`, MP3 ID3v2 `USLT`, MP4/M4A `©lyr`)
+- **Clean Full-Sleeve Experience**: Flip the sleeve and *just read the lyrics* — zero telemetry clutter competing with the verses.
 - **Offline-Forever Online Fallback**: If a local song has no lyrics, Platter searches **LRCLIB** (falling back to **lyrics.ovh**), downloads the `.lrc` / `.txt`, and saves it permanently on-device so future spins work 100% offline. Supports both synced tap-to-seek lyrics and clean unsynced verses!
 - **Automatic Missing Album Covers**: When local tracks lack embedded/MediaStore artwork, Platter fetches crisp cover art from iTunes Search (with MusicBrainz / Cover Art Archive fallback), caches it locally on-device, and automatically extracts palette swatches for dynamic theming and peeking vinyl sleeves.
 
@@ -105,7 +119,7 @@ Every real spin is logged **locally in Room** (never leaves your phone!) and tra
   <tr>
     <td width="25%" align="center">
       <img src="docs/screenshots/lyrics-tokyo-night.png" alt="Synced Lyrics Flip in Tokyo Night" width="100%" /><br/>
-      <sub><b>Tokyo Night</b> · Lyrics Flip</sub>
+      <sub><b>Tokyo Night</b> · Clean Lyrics</sub>
     </td>
     <td width="25%" align="center">
       <img src="docs/screenshots/audio-lab-mocha.png" alt="Audio Lab 5-Band EQ in Catppuccin Mocha" width="100%" /><br/>

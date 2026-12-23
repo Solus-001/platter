@@ -435,7 +435,7 @@ internal fun AboutSpecGridCard() {
             SpecTile(
                 icon = PlatterIcon.STUDIO,
                 label = "PALETTES",
-                value = "13 Ghostty",
+                value = "15 Palettes",
                 modifier = Modifier.weight(1f)
             )
             SpecTile(

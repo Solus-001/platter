@@ -58,14 +58,16 @@ class MaterialYouColorEngineTest {
     }
 
     @Test
-    fun ghosttyTerminalThemes_allThirteenMeetWcagAA_andHaveFourSwatches() {
+    fun handcraftedTerminalAndSignatureThemes_allFifteenMeetWcagAA_andHaveFourSwatches() {
         val fixedThemes = ThemeSource.entries.filter { it.forcedDark != null }
-        assertEquals("Expected 13 Ghostty terminal themes", 13, fixedThemes.size)
+        assertEquals("Expected 15 handcrafted themes (13 Ghostty + Ash Mono + Coffee Paper)", 15, fixedThemes.size)
+        assertTrue(ThemeSource.ASH_MONO in fixedThemes)
+        assertTrue(ThemeSource.COFFEE_PAPER in fixedThemes)
 
         fixedThemes.forEach { source ->
             val scheme = ghosttyColorScheme(source)
-            assertNotNull("Missing Ghostty colorScheme for $source", scheme)
-            assertWcagScheme("Ghostty(${source.displayName})", scheme!!)
+            assertNotNull("Missing colorScheme for $source", scheme)
+            assertWcagScheme("Theme(${source.displayName})", scheme!!)
         }
 
         ThemeSource.entries.forEach { source ->

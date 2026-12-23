@@ -24,10 +24,8 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -48,7 +46,6 @@ import androidx.compose.ui.unit.sp
 import dev.platter.vinyl.model.PlaybackState
 import dev.platter.vinyl.model.TurntableSettings
 import dev.platter.vinyl.ui.theme.ExactPixelCornerShape
-import dev.platter.vinyl.ui.theme.HiResBadge
 import dev.platter.vinyl.ui.theme.PixelIcon
 import dev.platter.vinyl.ui.theme.PlatterIcon
 import dev.platter.vinyl.ui.theme.PlatterInstrumentTagStyle
@@ -58,17 +55,16 @@ import dev.platter.vinyl.ui.theme.PlatterTabularNumberStyle
 import dev.platter.vinyl.ui.theme.PlatterTheme
 import dev.platter.vinyl.ui.theme.TurntableArtworkImage
 import dev.platter.vinyl.ui.theme.formatDuration
-import dev.platter.vinyl.ui.theme.formatFileSize
 import dev.platter.vinyl.ui.theme.pixelBevelBorder
 import kotlinx.coroutines.flow.StateFlow
 import java.util.Locale
 import kotlin.math.abs
 
 /**
- * Back face of the vinyl LP sleeve — displays pressing credits, `lyricsSource` badge
- * (`LOCAL .LRC`, `EMBEDDED`, `DOWNLOADED`, `DEMO`), synced auto-scrolling `.lrc` lyrics
- * OR clean plain unsynced lyrics (`timestampMs < 0L`), online lyrics search/download state,
- * manual refresh/fetch button, and a compact Ghostty-styled Hi-Res Signal Telemetry grid!
+ * Back face of the vinyl LP sleeve — clean, distraction-free lyrics reader displaying
+ * pressing credits, `lyricsSource` badge (`LOCAL .LRC`, `EMBEDDED`, `DOWNLOADED`, `DEMO`),
+ * synced auto-scrolling `.lrc` lyrics OR clean plain unsynced lyrics (`timestampMs < 0L`),
+ * online lyrics search/download state, and manual refresh/fetch button!
  */
 @Composable
 fun SleeveBackSheet(
@@ -335,8 +331,8 @@ fun SleeveBackSheet(
                     else -> {
                         LazyColumn(
                             state = listState,
-                            contentPadding = PaddingValues(horizontal = 16.dp, vertical = 10.dp),
-                            verticalArrangement = Arrangement.spacedBy(6.dp),
+                            contentPadding = PaddingValues(horizontal = 16.dp, vertical = 16.dp),
+                            verticalArrangement = Arrangement.spacedBy(10.dp),
                             modifier = Modifier.fillMaxSize()
                         ) {
                             itemsIndexed(
@@ -389,7 +385,7 @@ fun SleeveBackSheet(
                                                 ) else Modifier
                                             )
                                             .clickable { onSeekTo(line.timestampMs) }
-                                            .padding(horizontal = 10.dp, vertical = 6.dp),
+                                            .padding(horizontal = 10.dp, vertical = 8.dp),
                                         verticalAlignment = Alignment.Top,
                                         horizontalArrangement = Arrangement.spacedBy(10.dp)
                                     ) {
@@ -409,10 +405,10 @@ fun SleeveBackSheet(
                                             style = if (isActive) {
                                                 MaterialTheme.typography.titleMedium.copy(
                                                     fontWeight = FontWeight.Bold,
-                                                    lineHeight = 21.sp
+                                                    lineHeight = 23.sp
                                                 )
                                             } else {
-                                                MaterialTheme.typography.bodyMedium.copy(lineHeight = 19.sp)
+                                                MaterialTheme.typography.bodyLarge.copy(lineHeight = 21.sp)
                                             },
                                             color = textColor,
                                             modifier = Modifier.weight(1f)
@@ -426,7 +422,7 @@ fun SleeveBackSheet(
                         Box(
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .height(14.dp)
+                                .height(16.dp)
                                 .align(Alignment.TopCenter)
                                 .background(
                                     Brush.verticalGradient(listOf(colorScheme.surfaceContainerLow, Color.Transparent))
@@ -435,7 +431,7 @@ fun SleeveBackSheet(
                         Box(
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .height(16.dp)
+                                .height(18.dp)
                                 .align(Alignment.BottomCenter)
                                 .background(
                                     Brush.verticalGradient(listOf(Color.Transparent, colorScheme.surfaceContainerLow))
@@ -444,124 +440,6 @@ fun SleeveBackSheet(
                     }
                 }
             }
-
-            // Compact Bottom Hi-Res Signal Telemetry Card
-            Surface(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 12.dp, vertical = 10.dp)
-                    .clip(PlatterShapes.medium)
-                    .pixelBevelBorder(
-                        borderColor = colorScheme.outline.copy(alpha = 0.58f),
-                        highlightColor = ext.pixelHighlight,
-                        shadowColor = Color.Black.copy(alpha = 0.25f),
-                        cornerSize = 10.dp,
-                        stepSize = 2.dp,
-                        borderWidth = 1.dp
-                    ),
-                shape = PlatterShapes.medium,
-                color = colorScheme.surfaceContainerHigh,
-                tonalElevation = 1.dp
-            ) {
-                Column(
-                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 9.dp),
-                    verticalArrangement = Arrangement.spacedBy(5.dp)
-                ) {
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.SpaceBetween
-                    ) {
-                        Row(
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(6.dp)
-                        ) {
-                            PixelIcon(
-                                icon = PlatterIcon.SPARKLES,
-                                contentDescription = null,
-                                tint = ext.brassAccent,
-                                modifier = Modifier.size(13.dp)
-                            )
-                            Text(
-                                text = "SIGNAL TELEMETRY",
-                                style = PlatterInstrumentTagStyle.copy(fontSize = 8.sp),
-                                color = colorScheme.onSurfaceVariant
-                            )
-                        }
-                        if (track != null && settings.showAudioBadges) {
-                            HiResBadge(
-                                text = track.codecLabel,
-                                isLossless = track.isLossless
-                            )
-                        }
-                    }
-                    if (track != null) {
-                        val khzText = if (track.sampleRateHz > 0) {
-                            if (track.sampleRateHz % 1000 == 0) "${track.sampleRateHz / 1000} kHz"
-                            else String.format(Locale.ROOT, "%.1f kHz", track.sampleRateHz / 1000f)
-                        } else "—"
-                        val bitrateText = if (track.bitrateKbps > 0) "${track.bitrateKbps} kbps" else "—"
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.SpaceBetween
-                        ) {
-                            TelemetryStat("CODEC", track.codecLabel, Modifier.weight(1f))
-                            TelemetryStat("DEPTH", "${track.bitDepth}-bit", Modifier.weight(1f))
-                            TelemetryStat("RATE", khzText, Modifier.weight(1f))
-                        }
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.SpaceBetween
-                        ) {
-                            TelemetryStat("BITRATE", bitrateText, Modifier.weight(1f))
-                            TelemetryStat("SIZE", formatFileSize(track.fileSizeBytes), Modifier.weight(1f))
-                            TelemetryStat("SPEED", playbackState.rpmSpeed.label, Modifier.weight(1f))
-                        }
-                        if (track.filePath.isNotBlank()) {
-                            Box(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .clip(RoundedCornerShape(4.dp))
-                                    .background(colorScheme.surfaceContainerLowest.copy(alpha = 0.7f))
-                                    .padding(horizontal = 8.dp, vertical = 4.dp)
-                            ) {
-                                Text(
-                                    text = track.filePath,
-                                    style = PlatterTabularNumberStyle.copy(fontSize = 8.5.sp),
-                                    color = colorScheme.onSurfaceVariant,
-                                    maxLines = 1,
-                                    overflow = TextOverflow.Ellipsis
-                                )
-                            }
-                        }
-                    }
-                }
-            }
         }
-    }
-}
-
-@Composable
-private fun TelemetryStat(
-    label: String,
-    value: String,
-    modifier: Modifier = Modifier
-) {
-    Column(modifier = modifier) {
-        Text(
-            text = label,
-            style = PlatterInstrumentTagStyle.copy(fontSize = 7.5.sp),
-            color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.75f)
-        )
-        Text(
-            text = value,
-            style = PlatterTabularNumberStyle.copy(
-                fontSize = 9.5.sp,
-                fontWeight = FontWeight.Bold
-            ),
-            color = MaterialTheme.colorScheme.onSurface,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis
-        )
     }
 }

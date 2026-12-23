@@ -249,11 +249,11 @@ fun StudioScreen(
             )
         }
 
-        // Ghostty Terminal Theme Pack Gallery
+        // Ghostty & Signature Theme Pack Gallery
         item(key = "ghostty_themes", contentType = "ghostty_themes") {
             StudioSectionCard(
-                title = "Ghostty Terminal Themes",
-                subtitle = "Authentic pixel-accurate terminal palettes · active: ${settings.themeSource.displayName}"
+                title = "Ghostty & Signature Themes",
+                subtitle = "15 handcrafted palettes · active: ${settings.themeSource.displayName}"
             ) {
                 val seedArgb = seedColor.toArgb()
                 val ghosttyOthers = listOf(
@@ -268,7 +268,9 @@ fun StudioScreen(
                     ThemeSource.KANAGAWA,
                     ThemeSource.NORD,
                     ThemeSource.EVERFOREST,
-                    ThemeSource.DRACULA
+                    ThemeSource.DRACULA,
+                    ThemeSource.ASH_MONO,
+                    ThemeSource.COFFEE_PAPER
                 )
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     // Featured Catppuccin Mocha full-width card
@@ -284,7 +286,7 @@ fun StudioScreen(
                         modifier = Modifier.fillMaxWidth()
                     )
 
-                    // Balanced 6x2 grid of remaining 12 Ghostty palettes
+                    // Balanced 7x2 grid of remaining 14 handcrafted palettes
                     ghosttyOthers.chunked(2).forEach { pair ->
                         Row(
                             modifier = Modifier.fillMaxWidth(),

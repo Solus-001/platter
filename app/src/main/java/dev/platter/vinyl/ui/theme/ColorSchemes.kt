@@ -378,7 +378,21 @@ val DraculaColorScheme: ColorScheme = ghosttyDark(
     primary = 0xFFBD93F9, secondary = 0xFFFF79C6, tertiary = 0xFF50FA7B, error = 0xFFFF5555
 )
 
-/** Returns the handcrafted Ghostty terminal [ColorScheme] for [source], or null for dynamic sources. */
+val AshMonoColorScheme: ColorScheme = ghosttyDark(
+    base = 0xFF131315, mantle = 0xFF0E0E10, crust = 0xFF09090B,
+    surface0 = 0xFF1E1E22, surface1 = 0xFF2A2A30, surface2 = 0xFF3B3B44,
+    text = 0xFFE4E4E7, subtext = 0xFFA1A1AA,
+    primary = 0xFFD4D4D8, secondary = 0xFF8E8E96, tertiary = 0xFFB8B8C0, error = 0xFFD89A9A
+)
+
+val CoffeePaperColorScheme: ColorScheme = ghosttyLight(
+    base = 0xFFEADFC8, mantle = 0xFFE0D1B4, crust = 0xFFBDA686,
+    surface0 = 0xFFE0D1B4, surface1 = 0xFFD4C09C, surface2 = 0xFFC4AC85,
+    text = 0xFF2E1F14, subtext = 0xFF4A3323,
+    primary = 0xFF6B3F1F, secondary = 0xFF8B5A2B, tertiary = 0xFF56422E, error = 0xFF8C2D19
+)
+
+/** Returns the handcrafted terminal / collector [ColorScheme] for [source], or null for dynamic sources. */
 fun ghosttyColorScheme(source: ThemeSource): ColorScheme? = when (source) {
     ThemeSource.CATPPUCCIN_MOCHA -> CatppuccinMochaColorScheme
     ThemeSource.CATPPUCCIN_MACCHIATO -> CatppuccinMacchiatoColorScheme
@@ -393,6 +407,8 @@ fun ghosttyColorScheme(source: ThemeSource): ColorScheme? = when (source) {
     ThemeSource.NORD -> NordColorScheme
     ThemeSource.EVERFOREST -> EverforestColorScheme
     ThemeSource.DRACULA -> DraculaColorScheme
+    ThemeSource.ASH_MONO -> AshMonoColorScheme
+    ThemeSource.COFFEE_PAPER -> CoffeePaperColorScheme
     ThemeSource.ALBUM_ART_ADAPTIVE, ThemeSource.WALLPAPER_DYNAMIC -> null
 }
 
