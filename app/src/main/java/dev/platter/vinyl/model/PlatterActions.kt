@@ -8,6 +8,8 @@ data class PlatterActions(
     val onPlayPause: () -> Unit = {},
     val onPlayTrack: (track: Track, queue: List<Track>, startIndex: Int) -> Unit = { _, _, _ -> },
     val onPlayAlbum: (album: AlbumCrate, startIndex: Int) -> Unit = { _, _ -> },
+    val onPlayOrdered: (tracks: List<Track>, startIndex: Int) -> Unit = { _, _ -> },
+    val onPlayShuffled: (tracks: List<Track>) -> Unit = {},
     val onPlayNext: () -> Unit = {},
     val onPlayPrevious: () -> Unit = {},
     val onSeekTo: (positionMs: Long) -> Unit = {},

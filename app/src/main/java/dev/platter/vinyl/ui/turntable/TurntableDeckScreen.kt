@@ -102,7 +102,8 @@ fun TurntableDeckScreen(
     actions: PlatterActions,
     modifier: Modifier = Modifier,
     initialFlipped: Boolean = false,
-    positionMsFlow: StateFlow<Long>? = null
+    positionMsFlow: StateFlow<Long>? = null,
+    onOpenArtistPlaylists: () -> Unit = {}
 ) {
     val track = playbackState.currentTrack
     val colorScheme = MaterialTheme.colorScheme
@@ -383,7 +384,8 @@ fun TurntableDeckScreen(
                                 settings = settings,
                                 onSeekTo = actions.onSeekTo,
                                 positionMsFlow = positionMsFlow,
-                                onFetchLyrics = actions.onFetchLyricsForCurrentTrack
+                                onFetchLyrics = actions.onFetchLyricsForCurrentTrack,
+                                onOpenArtistPlaylists = onOpenArtistPlaylists
                             )
                         }
                     }
@@ -414,7 +416,18 @@ fun TurntableDeckScreen(
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.SpaceBetween
                     ) {
-                        Column(modifier = Modifier.weight(1f)) {
+                        Column(
+                            modifier = Modifier
+                                .weight(1f)
+                                .clip(PlatterShapes.small)
+                                .clickable(enabled = track != null) {
+                                    if (settings.hapticsEnabled) {
+                                        haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                                    }
+                                    onOpenArtistPlaylists()
+                                }
+                                .padding(end = 6.dp, top = 2.dp, bottom = 2.dp)
+                        ) {
                             Text(
                                 text = track?.title ?: "Drop a record on the platter",
                                 style = MaterialTheme.typography.headlineSmall.copy(fontWeight = FontWeight.Bold),
@@ -424,13 +437,27 @@ fun TurntableDeckScreen(
                                 modifier = Modifier.basicMarquee(iterations = Int.MAX_VALUE)
                             )
                             Spacer(Modifier.height(3.dp))
-                            Text(
-                                text = if (track != null) "${track.artist} — ${track.album}" else "Local library ready",
-                                style = MaterialTheme.typography.bodyMedium,
-                                color = colorScheme.onSurfaceVariant,
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis
-                            )
+                            Row(
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(4.dp)
+                            ) {
+                                Text(
+                                    text = if (track != null) "${track.artist} — ${track.album}" else "Local library ready",
+                                    style = MaterialTheme.typography.bodyMedium,
+                                    color = colorScheme.onSurfaceVariant,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis,
+                                    modifier = Modifier.weight(1f, fill = false)
+                                )
+                                if (track != null) {
+                                    PixelIcon(
+                                        icon = PlatterIcon.CHEVRON_RIGHT,
+                                        contentDescription = "Open artist playlists",
+                                        tint = colorScheme.onSurfaceVariant.copy(alpha = 0.72f),
+                                        modifier = Modifier.size(12.dp)
+                                    )
+                                }
+                            }
                         }
                         if (track != null) {
                             Box(

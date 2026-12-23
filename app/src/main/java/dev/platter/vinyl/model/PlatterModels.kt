@@ -438,7 +438,7 @@ data class LibraryState(
 
 object PlatterMeta {
     const val APP_NAME = "Platter"
-    const val VERSION_NAME = "1.0.0"
+    const val VERSION_NAME = "1.1.0"
     const val TAGLINE = "High-Bit Pixel Local Vinyl Player"
     const val CREATOR_NAME = "Solus D. Monkey"
     const val GITHUB_USERNAME = "Solus-001"

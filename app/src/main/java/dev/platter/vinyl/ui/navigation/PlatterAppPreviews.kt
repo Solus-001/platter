@@ -19,7 +19,9 @@ import dev.platter.vinyl.model.TurntableSettings
 import dev.platter.vinyl.model.VinylMaterial
 import dev.platter.vinyl.model.defaultEqBands
 import dev.platter.vinyl.ui.audiolab.AudioLabScreen
+import dev.platter.vinyl.ui.crates.ArtistPlaylistsContent
 import dev.platter.vinyl.ui.crates.CratesScreen
+import dev.platter.vinyl.ui.crates.buildArtistCatalog
 import dev.platter.vinyl.ui.stats.StatsScreen
 import dev.platter.vinyl.ui.studio.StudioScreen
 import dev.platter.vinyl.ui.studio.StudioTab
@@ -247,6 +249,45 @@ fun AboutTabDarkPreview() {
                 actions = PlatterActions(),
                 bottomContentPadding = 28.dp,
                 initialTab = StudioTab.ABOUT
+            )
+        }
+    }
+}
+
+@Preview(name = "Artist Playlists Sheet (Catppuccin Mocha)", widthDp = 412, heightDp = 915, showBackground = true)
+@Composable
+fun ArtistPlaylistsSheetPreview() {
+    val settings = TurntableSettings(
+        themeSource = ThemeSource.CATPPUCCIN_MOCHA,
+        darkMode = DarkModePreference.DARK,
+        vinylMaterial = VinylMaterial.ALBUM_SPLATTER,
+        plinthStyle = PlinthStyle.BRUSHED_GRAPHITE,
+        pixelStyle = PixelStyle.HI_BIT_64
+    )
+    val playbackState = DemoCrateData.initialPlaybackState().copy(isPlaying = true)
+    val libraryState = DemoCrateData.initialLibraryState(hasAudioPermission = true)
+    val catalog = buildArtistCatalog(
+        artistName = "Harbor & Reed",
+        allTracks = libraryState.tracks,
+        allAlbums = libraryState.albums,
+        allUserCrates = libraryState.userCrates
+    )
+    PlatterTheme(
+        settings = settings,
+        artworkSeedColorArgb = playbackState.activeArtworkSeedColorArgb
+    ) {
+        Surface(
+            modifier = Modifier.fillMaxSize(),
+            color = MaterialTheme.colorScheme.surfaceContainerLow
+        ) {
+            ArtistPlaylistsContent(
+                catalog = catalog,
+                currentTrackId = playbackState.currentTrack?.id,
+                isPlaying = playbackState.isPlaying,
+                pixelStyle = settings.pixelStyle,
+                onPlayOrdered = { _, _ -> },
+                onPlayShuffled = {},
+                modifier = Modifier.fillMaxSize()
             )
         }
     }

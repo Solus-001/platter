@@ -10,7 +10,7 @@
 [![Hi-Bit Pixel UI](https://img.shields.io/badge/UI-32--Bit%20HD%20Pixel%20Art-FAB387?style=for-the-badge)](#tactile-high-bit-pixel-turntable)
 [![100% Local Audio](https://img.shields.io/badge/Playback-100%25%20Local%20Only-A6E3A1?style=for-the-badge)](#privacy-first--local-audio-only)
 [![Kotlin + Compose](https://img.shields.io/badge/Kotlin-Jetpack%20Compose%20%2B%20Media3-7F52FF?style=for-the-badge&logo=kotlin&logoColor=white)](#tech-stack)
-[![Download APK](https://img.shields.io/badge/Download-Platter%20v1.0.0%20APK-E07A2E?style=for-the-badge&logo=github&logoColor=white)](https://github.com/Solus-001/platter/releases/latest)
+[![Download APK](https://img.shields.io/badge/Download-Platter%20v1.1.0%20APK-E07A2E?style=for-the-badge&logo=github&logoColor=white)](https://github.com/Solus-001/platter/releases/latest)
 
 **No streaming subscriptions. No algorithms. No clutter.**  
 Just your local FLAC, WAV, AAC, and MP3 crates spinning on a razor-sharp tactile pixel turntable crafted with **Pixelify Sans**, **Silkscreen**, ordered Bayer dithering, and **Braun × Teenage Engineering** restraint.
@@ -53,6 +53,8 @@ Most local music players look like cluttered spreadsheets. Most pretty players a
 - **33⅓ / 45 RPM & Pitch Fader**: Authentic speed switching plus a tactile `-8%` to `+8%` pitch slider powered by Media3 `PlaybackParameters`.
 - **5 Collectible Vinyl Pressings**: *Classic Black*, *Translucent Amber*, *Album Splatter* (seamless 360° color splatter sampled from the cover!), *Cream Marble*, and *Midnight Blue*.
 - **4 Machined Plinth Finishes**: *Dynamic Surface*, *Brushed Graphite*, *Warm Walnut*, and *Silver Aluminum* with laser-engraved `PLTR-01` chassis detail.
+- **Tap-to-Artist Playlists (`PLAY` & `SHUFFLE`)**: Tap the Track Title or Artist on the turntable deck (or sleeve header) to open the artist's albums, crates, and full tracklist — each with **separate `PLAY` and `SHUFFLE` buttons** so you choose ordered spins or instant shuffle every time.
+- **Home Screen Pixel Vinyl Widget**: Add **Platter Pixel Deck** (4×2 resizable, Android 11–16) to your launcher for a live theme-matched pixel turntable with album-art center label and **Prev / Play-Pause / Next** controls right from your home screen.
 - **Effortless Deck Gestures**:
   - **Swipe Down** → Collapse the turntable back to your crates
   - **Swipe Up** → Flip the jacket to clean, full-sleeve synced lyrics
@@ -137,9 +139,11 @@ Every real spin is logged **locally in Room** (never leaves your phone!) and tra
 </table>
 
 <p align="center">
-  <img src="docs/screenshots/crates-latte.png" alt="Crates Library Light in Catppuccin Latte" width="32%" />
-  &nbsp;&nbsp;&nbsp;
-  <img src="docs/screenshots/mini-bar.png" alt="Floating Mini Turntable Bar in Mocha and Latte" width="52%" />
+  <img src="docs/screenshots/crates-latte.png" alt="Crates Library Light in Catppuccin Latte" width="24%" />
+  &nbsp;&nbsp;
+  <img src="docs/screenshots/artist-playlists-sheet.png" alt="Tap-to-Artist Playlists Sheet with Play and Shuffle buttons" width="24%" />
+  &nbsp;&nbsp;
+  <img src="docs/screenshots/mini-bar.png" alt="Floating Mini Turntable Bar in Mocha and Latte" width="44%" />
 </p>
 
 ---
@@ -154,14 +158,14 @@ Every real spin is logged **locally in Room** (never leaves your phone!) and tra
 
 ## Download & Install
 
-### Option 1 — Direct APK (`v1.0.0`)
-1. Download **`Platter-v1.0.0.apk`** from the [**Latest GitHub Release**](https://github.com/Solus-001/platter/releases/latest).
+### Option 1 — Direct APK (`v1.1.0`)
+1. Download **`Platter-v1.1.0.apk`** from the [**Latest GitHub Release**](https://github.com/Solus-001/platter/releases/latest).
 2. Open it on your Android 11+ (API 30–36) phone and allow installation from your browser/files app.
 3. Grant local audio permission to spin your own FLAC/MP3 crates — or tap **Spin Demo Crates** to test the turntable immediately!
 
 ### Option 2 — Install via `adb`
 ```bash
-adb install -r Platter-v1.0.0.apk
+adb install -r Platter-v1.1.0.apk
 adb shell am start -n dev.platter.vinyl/.MainActivity
 ```
 
@@ -172,7 +176,7 @@ git clone https://github.com/Solus-001/platter.git
 cd platter
 ./gradlew testDebugUnitTest assembleDebug assembleRelease
 ```
-- **Tests**: 44 unit tests across 9 suites (`LibrarySorter`, `ListeningStatsCalculator`, `LrcParser`, `OnlineLyricsFetcher`, `OnlineArtworkFetcher`, `TurntableMath`, `PixelArtEngine`, Ghostty theme WCAG contrast, and Crate logic).
+- **Tests**: 48 unit tests across 10 suites (`ArtistPlaylistsAndWidget`, `LibrarySorter`, `ListeningStatsCalculator`, `LrcParser`, `OnlineLyricsFetcher`, `OnlineArtworkFetcher`, `TurntableMath`, `PixelArtEngine`, 15-theme WCAG contrast, and Crate logic).
 - **APKs**: `app/build/outputs/apk/debug/app-debug.apk` & `app/build/outputs/apk/release/app-release.apk`.
 
 ---
@@ -193,7 +197,7 @@ cd platter
 
 <div align="center">
 
-**Platter v1.0.0 — First Mobile App · First Pressing**
+**Platter v1.1.0 — Artist Playlists & Home Screen Widget**
 
 Made with care by **Solus D. Monkey**  
 GitHub: [**@Solus-001**](https://github.com/Solus-001) · Repository: [**Solus-001/platter**](https://github.com/Solus-001/platter)

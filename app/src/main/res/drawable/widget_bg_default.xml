@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Crisp Catppuccin Mocha stepped-pixel widget frame fallback -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="320dp"
+    android:height="120dp"
+    android:viewportWidth="160"
+    android:viewportHeight="60">
+    <!-- Outer pixel border -->
+    <path
+        android:fillColor="#45475A"
+        android:pathData="M2,0h156v2h2v56h-2v2h-156v-2h-2v-56h2z" />
+    <!-- Top specular highlight bevel -->
+    <path
+        android:fillColor="#585B70"
+        android:pathData="M2,0h156v1h-156z M1,1h1v1h-1z M158,1h1v1h-1z" />
+    <!-- Base deck surface (Mocha Base) -->
+    <path
+        android:fillColor="#1E1E2E"
+        android:pathData="M3,2h154v1h1v54h-1v1h-154v-1h-1v-54h1z" />
+    <!-- Subtle inner plinth recessed plate -->
+    <path
+        android:fillColor="#181825"
+        android:pathData="M4,4h46v52h-46z" />
+    <path
+        android:fillColor="#313244"
+        android:pathData="M4,4h46v1h-46z M4,55h46v1h-46z M49,4h1v52h-1z M4,4h1v52h-1z" />
+    <!-- Bottom-left tiny power LED accent -->
+    <path
+        android:fillColor="#CBA6F7"
+        android:pathData="M6,51h2v2h-2z" />
+</vector>

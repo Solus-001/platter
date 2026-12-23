@@ -653,22 +653,23 @@ fun CratesScreen(
         )
     }
 
-    // Artist Detail Sheet
+    // Artist Playlists Sheet (separate PLAY & SHUFFLE buttons for artist, albums & crates)
     selectedArtist?.let { artist ->
-        ArtistDetailSheet(
-            artist = artist,
-            albums = libraryState.albums.filter { it.artist == artist.name },
+        ArtistPlaylistsSheet(
+            artistName = artist.name,
+            allTracks = libraryState.tracks,
+            allAlbums = libraryState.albums,
+            allUserCrates = libraryState.userCrates,
             currentTrackId = playbackState.currentTrack?.id,
             isPlaying = playbackState.isPlaying,
             pixelStyle = settings.pixelStyle,
             onDismiss = { selectedArtist = null },
-            onSelectAlbum = {
-                selectedArtist = null
-                selectedAlbum = it
+            onPlayOrdered = { tracks, startIndex ->
+                actions.onPlayOrdered(tracks, startIndex)
+                onOpenDeck()
             },
-            onPlayTrack = { track, index ->
-                actions.onPlayTrack(track, artist.tracks, index)
-                selectedArtist = null
+            onPlayShuffled = { tracks ->
+                actions.onPlayShuffled(tracks)
                 onOpenDeck()
             }
         )
@@ -1475,140 +1476,6 @@ private fun UserCrateCard(
                     contentDescription = "Delete crate",
                     tint = colorScheme.onSurfaceVariant
                 )
-            }
-        }
-    }
-}
-
-@OptIn(ExperimentalMaterial3Api::class)
-@Composable
-private fun ArtistDetailSheet(
-    artist: ArtistCrate,
-    albums: List<AlbumCrate>,
-    currentTrackId: Long?,
-    isPlaying: Boolean,
-    pixelStyle: PixelStyle,
-    onDismiss: () -> Unit,
-    onSelectAlbum: (AlbumCrate) -> Unit,
-    onPlayTrack: (Track, Int) -> Unit
-) {
-    val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
-    val colorScheme = MaterialTheme.colorScheme
-    ModalBottomSheet(
-        onDismissRequest = onDismiss,
-        sheetState = sheetState,
-        containerColor = colorScheme.surfaceContainerLow
-    ) {
-        LazyColumn(
-            modifier = Modifier.fillMaxWidth(),
-            contentPadding = PaddingValues(start = 20.dp, end = 20.dp, bottom = 32.dp),
-            verticalArrangement = Arrangement.spacedBy(10.dp)
-        ) {
-            item(key = "artist_hdr") {
-                Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                    Text(
-                        text = artist.name,
-                        style = MaterialTheme.typography.headlineSmall.copy(fontWeight = FontWeight.Bold),
-                        color = colorScheme.onSurface
-                    )
-                    Text(
-                        text = "${artist.albumCount} album${if (artist.albumCount == 1) "" else "s"} · ${artist.trackCount} tracks",
-                        style = MaterialTheme.typography.labelMedium.copy(fontFeatureSettings = "tnum"),
-                        color = colorScheme.onSurfaceVariant
-                    )
-                }
-            }
-            if (albums.isNotEmpty()) {
-                item(key = "artist_albums") {
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .horizontalScroll(rememberScrollState()),
-                        horizontalArrangement = Arrangement.spacedBy(10.dp)
-                    ) {
-                        albums.forEach { album ->
-                            Surface(
-                                shape = RoundedCornerShape(16.dp),
-                                color = colorScheme.surfaceContainer,
-                                modifier = Modifier
-                                    .width(128.dp)
-                                    .clip(RoundedCornerShape(16.dp))
-                                    .clickable { onSelectAlbum(album) }
-                            ) {
-                                Column(
-                                    modifier = Modifier.padding(8.dp),
-                                    verticalArrangement = Arrangement.spacedBy(6.dp)
-                                ) {
-                                    Box(
-                                        modifier = Modifier
-                                            .fillMaxWidth()
-                                            .aspectRatio(1f)
-                                            .clip(RoundedCornerShape(10.dp))
-                                    ) {
-                                        PixelAlbumArtwork(
-                                            artUri = album.displayArtUri,
-                                            albumId = album.albumId,
-                                            title = album.title,
-                                            artist = album.artist,
-                                            dominantColor = album.dominantColorArgb?.let { Color(it) } ?: colorScheme.primaryContainer,
-                                            vibrantColor = album.vibrantColorArgb?.let { Color(it) } ?: colorScheme.primary,
-                                            pixelStyle = pixelStyle,
-                                            modifier = Modifier.fillMaxSize()
-                                        )
-                                    }
-                                    Text(
-                                        text = album.title,
-                                        style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold),
-                                        maxLines = 1,
-                                        overflow = TextOverflow.Ellipsis
-                                    )
-                                }
-                            }
-                        }
-                    }
-                }
-            }
-            itemsIndexed(artist.tracks, key = { _, t -> "at_${t.id}" }) { idx, track ->
-                val isCurr = track.id == currentTrackId
-                Surface(
-                    shape = RoundedCornerShape(14.dp),
-                    color = if (isCurr) colorScheme.primaryContainer.copy(alpha = 0.5f) else colorScheme.surfaceContainer,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .clip(RoundedCornerShape(14.dp))
-                        .clickable { onPlayTrack(track, idx) }
-                ) {
-                    Row(
-                        modifier = Modifier.padding(horizontal = 14.dp, vertical = 11.dp),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Column(modifier = Modifier.weight(1f)) {
-                            Text(
-                                text = track.title,
-                                style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.SemiBold),
-                                color = if (isCurr) colorScheme.primary else colorScheme.onSurface,
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis
-                            )
-                            Text(
-                                text = track.album,
-                                style = MaterialTheme.typography.labelSmall,
-                                color = colorScheme.onSurfaceVariant,
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis
-                            )
-                        }
-                        if (isCurr && isPlaying) {
-                            Icon(Icons.Rounded.Album, null, tint = colorScheme.primary, modifier = Modifier.size(18.dp))
-                            Spacer(Modifier.width(8.dp))
-                        }
-                        Text(
-                            text = formatTimecode(track.durationMs),
-                            style = MaterialTheme.typography.labelSmall.copy(fontFeatureSettings = "tnum"),
-                            color = colorScheme.onSurfaceVariant
-                        )
-                    }
-                }
             }
         }
     }

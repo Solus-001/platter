@@ -56,6 +56,7 @@ import dev.platter.vinyl.model.PlaybackState
 import dev.platter.vinyl.model.PlatterActions
 import dev.platter.vinyl.model.TurntableSettings
 import dev.platter.vinyl.ui.audiolab.AudioLabScreen
+import dev.platter.vinyl.ui.crates.ArtistPlaylistsSheet
 import dev.platter.vinyl.ui.crates.CratesScreen
 import dev.platter.vinyl.ui.stats.StatsScreen
 import dev.platter.vinyl.ui.studio.StudioScreen
@@ -104,6 +105,7 @@ fun PlatterAppRoot(
         var currentDestination by remember { mutableStateOf(PlatterDestination.CRATES) }
         var isDeckExpanded by remember { mutableStateOf(false) }
         var showQueueSheet by remember { mutableStateOf(false) }
+        var showArtistSheet by remember { mutableStateOf(false) }
 
         val notify: (String) -> Unit = remember(scope, snackbarHostState) {
             { message ->
@@ -279,6 +281,11 @@ fun PlatterAppRoot(
                         settings = settings,
                         onCollapse = { isDeckExpanded = false },
                         onOpenQueue = { showQueueSheet = true },
+                        onOpenArtistPlaylists = {
+                            if (playbackState.currentTrack != null) {
+                                showArtistSheet = true
+                            }
+                        },
                         actions = actions,
                         positionMsFlow = playbackPositionMs
                     )
@@ -293,6 +300,33 @@ fun PlatterAppRoot(
                     onDismiss = { showQueueSheet = false },
                     actions = actions
                 )
+            }
+
+            // Artist Playlists Sheet (opened by tapping Track Title or Artist on Vinyl Deck)
+            if (showArtistSheet) {
+                val activeTrack = playbackState.currentTrack
+                if (activeTrack != null && activeTrack.artist.isNotBlank()) {
+                    ArtistPlaylistsSheet(
+                        artistName = activeTrack.artist,
+                        allTracks = libraryState.tracks,
+                        allAlbums = libraryState.albums,
+                        allUserCrates = libraryState.userCrates,
+                        currentTrackId = activeTrack.id,
+                        isPlaying = playbackState.isPlaying,
+                        pixelStyle = settings.pixelStyle,
+                        onDismiss = { showArtistSheet = false },
+                        onPlayOrdered = { tracks, startIndex ->
+                            actions.onPlayOrdered(tracks, startIndex)
+                            isDeckExpanded = true
+                        },
+                        onPlayShuffled = { tracks ->
+                            actions.onPlayShuffled(tracks)
+                            isDeckExpanded = true
+                        }
+                    )
+                } else {
+                    showArtistSheet = false
+                }
             }
         }
     }

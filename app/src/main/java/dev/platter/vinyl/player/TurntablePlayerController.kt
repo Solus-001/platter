@@ -302,6 +302,32 @@ class TurntablePlayerController(
             queue
         }
         val activeStartIndex = if (_playbackState.value.shuffleEnabled) 0 else safeIndex
+        startQueueInternal(activeQueue, activeStartIndex, _playbackState.value.shuffleEnabled)
+    }
+
+    fun playQueueOrdered(queue: List<Track>, startIndex: Int) {
+        if (queue.isEmpty()) return
+        val safeIndex = startIndex.coerceIn(0, queue.lastIndex)
+        unshuffledQueue = queue
+        startQueueInternal(queue, safeIndex, shuffleEnabled = false)
+    }
+
+    fun playQueueShuffled(
+        queue: List<Track>,
+        alreadyShuffled: Boolean = false,
+        originalQueue: List<Track> = queue
+    ) {
+        if (queue.isEmpty()) return
+        unshuffledQueue = originalQueue
+        val active = if (!alreadyShuffled && queue.size > 1) queue.shuffled() else queue
+        startQueueInternal(active, activeStartIndex = 0, shuffleEnabled = true)
+    }
+
+    private fun startQueueInternal(
+        activeQueue: List<Track>,
+        activeStartIndex: Int,
+        shuffleEnabled: Boolean
+    ) {
         val startTrack = activeQueue[activeStartIndex]
 
         flushListenTracking(force = true)
@@ -316,7 +342,8 @@ class TurntablePlayerController(
                 queue = activeQueue,
                 currentIndex = activeStartIndex,
                 positionMs = 0L,
-                durationMs = startTrack.durationMs
+                durationMs = startTrack.durationMs,
+                shuffleEnabled = shuffleEnabled
             )
         }
         onTrackChanged(startTrack)

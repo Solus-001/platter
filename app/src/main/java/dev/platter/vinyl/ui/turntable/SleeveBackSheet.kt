@@ -73,7 +73,8 @@ fun SleeveBackSheet(
     onSeekTo: (positionMs: Long) -> Unit,
     modifier: Modifier = Modifier,
     positionMsFlow: StateFlow<Long>? = null,
-    onFetchLyrics: () -> Unit = {}
+    onFetchLyrics: () -> Unit = {},
+    onOpenArtistPlaylists: () -> Unit = {}
 ) {
     val track = playbackState.currentTrack
     val lyrics = playbackState.lyrics
@@ -124,66 +125,90 @@ fun SleeveBackSheet(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(10.dp)
             ) {
-                TurntableArtworkImage(
-                    artUri = track?.displayArtUri,
-                    title = track?.album ?: "Platter",
-                    subtitle = track?.artist ?: "",
-                    seed = track?.albumId ?: 1L,
-                    pixelStyle = settings.pixelStyle,
-                    accentColor = colorScheme.primary,
-                    secondaryColor = colorScheme.tertiary,
-                    shape = PlatterShapes.small,
-                    decodeSizePx = 128,
-                    modifier = Modifier.size(44.dp)
-                )
-                Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(6.dp)
-                    ) {
-                        val catNum = "PLTR-${(abs(track?.albumId ?: 10L) % 900 + 100)}"
-                        Text(
-                            text = catNum,
-                            style = PlatterInstrumentTagStyle,
-                            color = colorScheme.primary
-                        )
-                        if (playbackState.lyricsSource.isNotBlank()) {
-                            Box(
-                                modifier = Modifier
-                                    .clip(tagShape)
-                                    .background(colorScheme.tertiaryContainer)
-                                    .pixelBevelBorder(
-                                        borderColor = colorScheme.tertiary.copy(alpha = 0.55f),
-                                        highlightColor = ext.pixelHighlight,
-                                        cornerSize = 4.dp,
-                                        stepSize = 2.dp,
-                                        borderWidth = 1.dp
+                Row(
+                    modifier = Modifier
+                        .weight(1f)
+                        .clip(PlatterShapes.small)
+                        .clickable(enabled = track != null, onClick = onOpenArtistPlaylists)
+                        .padding(vertical = 2.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(10.dp)
+                ) {
+                    TurntableArtworkImage(
+                        artUri = track?.displayArtUri,
+                        title = track?.album ?: "Platter",
+                        subtitle = track?.artist ?: "",
+                        seed = track?.albumId ?: 1L,
+                        pixelStyle = settings.pixelStyle,
+                        accentColor = colorScheme.primary,
+                        secondaryColor = colorScheme.tertiary,
+                        shape = PlatterShapes.small,
+                        decodeSizePx = 128,
+                        modifier = Modifier.size(44.dp)
+                    )
+                    Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(6.dp)
+                        ) {
+                            val catNum = "PLTR-${(abs(track?.albumId ?: 10L) % 900 + 100)}"
+                            Text(
+                                text = catNum,
+                                style = PlatterInstrumentTagStyle,
+                                color = colorScheme.primary
+                            )
+                            if (playbackState.lyricsSource.isNotBlank()) {
+                                Box(
+                                    modifier = Modifier
+                                        .clip(tagShape)
+                                        .background(colorScheme.tertiaryContainer)
+                                        .pixelBevelBorder(
+                                            borderColor = colorScheme.tertiary.copy(alpha = 0.55f),
+                                            highlightColor = ext.pixelHighlight,
+                                            cornerSize = 4.dp,
+                                            stepSize = 2.dp,
+                                            borderWidth = 1.dp
+                                        )
+                                        .padding(horizontal = 5.dp, vertical = 2.dp)
+                                ) {
+                                    Text(
+                                        text = playbackState.lyricsSource.uppercase(Locale.ROOT),
+                                        style = PlatterInstrumentTagStyle.copy(fontSize = 7.sp),
+                                        color = colorScheme.onTertiaryContainer,
+                                        maxLines = 1
                                     )
-                                    .padding(horizontal = 5.dp, vertical = 2.dp)
-                            ) {
-                                Text(
-                                    text = playbackState.lyricsSource.uppercase(Locale.ROOT),
-                                    style = PlatterInstrumentTagStyle.copy(fontSize = 7.sp),
-                                    color = colorScheme.onTertiaryContainer,
-                                    maxLines = 1
+                                }
+                            }
+                        }
+                        Text(
+                            text = track?.album ?: "Unknown Pressing",
+                            style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
+                            color = colorScheme.onSurface,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
+                        )
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(4.dp)
+                        ) {
+                            Text(
+                                text = track?.artist ?: "Local Library",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = colorScheme.onSurfaceVariant,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                                modifier = Modifier.weight(1f, fill = false)
+                            )
+                            if (track != null) {
+                                PixelIcon(
+                                    icon = PlatterIcon.CHEVRON_RIGHT,
+                                    contentDescription = "Open artist playlists",
+                                    tint = colorScheme.onSurfaceVariant.copy(alpha = 0.72f),
+                                    modifier = Modifier.size(10.dp)
                                 )
                             }
                         }
                     }
-                    Text(
-                        text = track?.album ?: "Unknown Pressing",
-                        style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
-                        color = colorScheme.onSurface,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis
-                    )
-                    Text(
-                        text = track?.artist ?: "Local Library",
-                        style = MaterialTheme.typography.bodySmall,
-                        color = colorScheme.onSurfaceVariant,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis
-                    )
                 }
 
                 // Manual online lyrics refresh / fetch button

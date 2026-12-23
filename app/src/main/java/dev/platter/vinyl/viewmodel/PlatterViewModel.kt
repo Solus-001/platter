@@ -29,6 +29,7 @@ import dev.platter.vinyl.model.TurntableSettings
 import dev.platter.vinyl.model.UserCrate
 import dev.platter.vinyl.model.defaultEqBands
 import dev.platter.vinyl.player.TurntablePlayerController
+import dev.platter.vinyl.widget.PlatterWidgetUpdater
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -100,6 +101,8 @@ class PlatterViewModel(application: Application) : AndroidViewModel(application)
         // Playback transport
         onPlayPause = { handlePlayPause() },
         onPlayTrack = { track, queue, startIndex -> handlePlayTrack(track, queue, startIndex) },
+        onPlayOrdered = { tracks, startIndex -> handlePlayOrdered(tracks, startIndex) },
+        onPlayShuffled = { tracks -> handlePlayShuffled(tracks) },
         onPlayAlbum = { album, startIndex -> handlePlayQueue(album.tracks, startIndex) },
         onPlayNext = { playerController.playNext() },
         onPlayPrevious = { playerController.playPrevious() },
@@ -227,6 +230,53 @@ class PlatterViewModel(application: Application) : AndroidViewModel(application)
             rescanLibrary(fallbackToDemoIfEmpty = true)
         } else {
             _libraryState.update { it.copy(hasAudioPermission = false, isUsingDemoCrates = false) }
+        }
+
+        observeWidgetSync()
+    }
+
+    private data class WidgetSyncKey(
+        val trackId: Long?,
+        val title: String?,
+        val artist: String?,
+        val artUri: String?,
+        val isPlaying: Boolean,
+        val seedColorArgb: Int?,
+        val themeSource: dev.platter.vinyl.model.ThemeSource,
+        val darkMode: dev.platter.vinyl.model.DarkModePreference,
+        val vinylMaterial: dev.platter.vinyl.model.VinylMaterial,
+        val pixelStyle: dev.platter.vinyl.model.PixelStyle
+    )
+
+    private fun observeWidgetSync() {
+        viewModelScope.launch {
+            combine(playbackState, settings) { pb, cfg ->
+                WidgetSyncKey(
+                    trackId = pb.currentTrack?.id,
+                    title = pb.currentTrack?.title,
+                    artist = pb.currentTrack?.artist,
+                    artUri = pb.currentTrack?.displayArtUri,
+                    isPlaying = pb.isPlaying,
+                    seedColorArgb = pb.activeArtworkSeedColorArgb,
+                    themeSource = cfg.themeSource,
+                    darkMode = cfg.darkMode,
+                    vinylMaterial = cfg.vinylMaterial,
+                    pixelStyle = cfg.pixelStyle
+                )
+            }.distinctUntilChanged()
+                .collectLatest {
+                    val pb = playbackState.value
+                    val cfg = settings.value
+                    withContext(Dispatchers.Default) {
+                        PlatterWidgetUpdater.saveAndUpdate(
+                            context = getApplication(),
+                            track = pb.currentTrack,
+                            isPlaying = pb.isPlaying,
+                            seedColorArgb = pb.activeArtworkSeedColorArgb,
+                            settings = cfg
+                        )
+                    }
+                }
         }
     }
 
@@ -501,6 +551,42 @@ class PlatterViewModel(application: Application) : AndroidViewModel(application)
         handlePlayQueue(resolvedQueue, idx)
     }
 
+    private fun handlePlayOrdered(queue: List<Track>, startIndex: Int) {
+        if (queue.isEmpty()) return
+        val safeIdx = startIndex.coerceIn(0, queue.lastIndex)
+        viewModelScope.launch {
+            val startTrack = queue[safeIdx]
+            val playableStart = if (startTrack.isDemo) {
+                repository.ensurePlayableTrackUri(startTrack)
+            } else startTrack
+            val initialQueue = queue.mapIndexed { idx, item ->
+                if (idx == safeIdx) playableStart else item
+            }
+            playerController.playQueueOrdered(initialQueue, safeIdx)
+            prewarmRemainingDemoTracks(queue, excludeIndex = safeIdx)
+        }
+    }
+
+    private fun handlePlayShuffled(queue: List<Track>) {
+        if (queue.isEmpty()) return
+        val shuffled = if (queue.size > 1) queue.shuffled() else queue
+        viewModelScope.launch {
+            val startTrack = shuffled.first()
+            val playableStart = if (startTrack.isDemo) {
+                repository.ensurePlayableTrackUri(startTrack)
+            } else startTrack
+            val initialQueue = shuffled.mapIndexed { idx, item ->
+                if (idx == 0) playableStart else item
+            }
+            playerController.playQueueShuffled(
+                queue = initialQueue,
+                alreadyShuffled = true,
+                originalQueue = queue
+            )
+            prewarmRemainingDemoTracks(shuffled, excludeIndex = 0)
+        }
+    }
+
     private fun handlePlayQueue(queue: List<Track>, startIndex: Int) {
         if (queue.isEmpty()) return
         val safeIdx = startIndex.coerceIn(0, queue.lastIndex)
@@ -513,16 +599,18 @@ class PlatterViewModel(application: Application) : AndroidViewModel(application)
                 if (idx == safeIdx) playableStart else item
             }
             playerController.playQueue(initialQueue, safeIdx)
+            prewarmRemainingDemoTracks(queue, excludeIndex = safeIdx)
+        }
+    }
 
-            // Pre-warm any remaining demo tracks in the background so Next/Prev stay instant & playable.
-            if (queue.any { it.isDemo && !it.contentUri.startsWith("file://") }) {
-                viewModelScope.launch(Dispatchers.IO) {
-                    queue.forEachIndexed { idx, item ->
-                        if (idx != safeIdx && item.isDemo && !item.contentUri.startsWith("file://")) {
-                            val playable = repository.ensurePlayableTrackUri(item)
-                            playerController.replaceQueueItemMediaUri(playable)
-                            updateTrackInState(playable)
-                        }
+    private fun prewarmRemainingDemoTracks(queue: List<Track>, excludeIndex: Int) {
+        if (queue.any { it.isDemo && !it.contentUri.startsWith("file://") }) {
+            viewModelScope.launch(Dispatchers.IO) {
+                queue.forEachIndexed { idx, item ->
+                    if (idx != excludeIndex && item.isDemo && !item.contentUri.startsWith("file://")) {
+                        val playable = repository.ensurePlayableTrackUri(item)
+                        playerController.replaceQueueItemMediaUri(playable)
+                        updateTrackInState(playable)
                     }
                 }
             }
