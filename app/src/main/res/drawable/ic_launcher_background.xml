@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Crisp high-bit pixel-art walnut plinth background for adaptive launcher icon -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="36"
+    android:viewportHeight="36">
+    <!-- Base obsidian-walnut deck -->
+    <path android:fillColor="#1A1310" android:pathData="M0,0h36v36h-36z" />
+    <!-- Subtle pixel wood-grain / hi-bit stepped plinth bands -->
+    <path android:fillColor="#221914" android:pathData="M0,0h36v3h-36z M0,6h36v2h-36z M0,11h36v3h-36z M0,18h36v2h-36z M0,23h36v4h-36z M0,30h36v3h-36z" />
+    <!-- Recessed pixel deck square highlight -->
+    <path android:fillColor="#2E221A" android:pathData="M4,4h28v1h-28z M4,4h1v28h-1z M31,4h1v28h-1z M4,31h28v1h-28z" />
+    <path android:fillColor="#261C16" android:pathData="M5,5h26v26h-26z" />
+    <!-- Corner machined screws (pixel 2x2) -->
+    <path android:fillColor="#7B6A5B" android:pathData="M6,6h1v1h-1z M29,6h1v1h-1z M6,29h1v1h-1z M29,29h1v1h-1z" />
+    <!-- Subtle amber pixel strobe dot accent at bottom-left -->
+    <path android:fillColor="#E07A2E" android:pathData="M6,26h1v1h-1z" />
+    <path android:fillColor="#6A3817" android:pathData="M6,25h1v1h-1z M8,26h1v1h-1z" />
+</vector>
